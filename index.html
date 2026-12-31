@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b45">
+<title>Petualangan Negeri Kejujuran</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf5ff;color:#20334d;font-family:system-ui,Arial,sans-serif;text-align:center}
+header{padding:16px;background:#173c65;color:white}
+h1{font-size:clamp(22px,5vw,32px);margin:4px}
+main{max-width:700px;margin:auto;padding:12px}
+#info{display:flex;justify-content:space-between;gap:8px;padding:12px;background:white;border-radius:12px;font-weight:bold}
+#world{height:350px;position:relative;overflow:hidden;border:5px solid white;border-radius:18px;margin-top:12px;background:linear-gradient(#9bdcff 0 55%,#83c96b 55%);touch-action:manipulation}
+#world .deco{position:absolute;font-size:36px}
+.character{position:absolute;font-size:48px;transform:translate(-50%,-50%);transition:left .12s,top .12s}
+#player{left:15%;top:78%;z-index:2}
+#npc{left:78%;top:60%}
+#mission{background:white;padding:12px;border-radius:12px;margin:12px 0}
+button{border:0;border-radius:12px;padding:13px;background:#2878c7;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:active{opacity:.8}
+#controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;gap:7px;margin:14px}
+#controls button{height:55px;font-size:23px;padding:0}
+#talk{background:#e58a16;width:min(100%,250px)}
+.extra{background:#52647d;margin:4px}
+#overlay{position:fixed;inset:0;background:#10243ddd;display:grid;place-items:center;padding:15px;z-index:5}
+#panel{background:white;border-radius:20px;padding:22px;width:min(500px,100%);max-height:90vh;overflow:auto}
+#panel h2{margin-top:0}
+#answers{display:grid;gap:9px;margin-top:15px}
+#answers button{text-align:left;background:#2878c7}
+#feedback{font-weight:bold;color:#16834a}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div>🧭 📚 ✨</div>
+<h1>Petualangan Negeri Kejujuran</h1>
+PAI Kelas 5 · Belajar sambil bermain
+</header>
+<main>
+<div id="info">
+<span id="place">📍 Desa Kejujuran</span>
+<span id="score">💎 0/5 ⭐ 0</span>
+</div>
+<div id="world">
+<div class="deco" style="left:8%;top:15%">☁️</div>
+<div class="deco" style="left:78%;top:10%">☀️</div>
+<div class="deco" style="left:10%;top:65%">🏡</div>
+<div class="deco" style="left:82%;top:70%">🌳</div>
+<div class="deco" style="left:45%;top:25%">🌼</div>
+<div class="deco" style="left:55%;top:80%">🌷</div>
+<div id="npc" class="character">👳</div>
+<div id="player" class="character">🧒</div>
+</div>
+<div id="mission">🎯 Dekati penjaga desa, lalu tekan Bicara.</div>
+<div id="controls">
+<span></span><button data-x="0" data-y="-8">⬆️</button><span></span>
+<button data-x="-8" data-y="0">⬅️</button>
+<button data-x="0" data-y="8">⬇️</button>
+<button data-x="8" data-y="0">➡️</button>
+</div>
+<button id="talk">💬 Bicara</button>
+<div style="margin:12px">
+<button class="extra" id="map">🗺️ Peta</button>
+<button class="extra" id="help">❔ Bantuan</button>
+<button class="extra" id="reset">↻ Ulangi</button>
+</div>
+</main>
+<div id="overlay">
+<div id="panel">
+<div style="font-size:55px">📖✨</div>
+<h2>Selamat Datang, Petualang!</h2>
+<p>Negeri Kejujuran membutuhkan bantuanmu! Jelajahi lima tempat, temui para tokoh, jawab pertanyaan, dan kumpulkan lima Kristal Kejujuran.</p>
+<p>Gunakan tombol panah untuk bergerak. Dekati tokoh untuk berbicara.</p>
+<div id="answers"><button id="start">▶ MULAI PETUALANGAN</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const places=[
+{name:"Desa Kejujuran",npc:"👳",who:"Penjaga Desa",talk:"Selamat datang! Kejujuran berarti berkata dan bertindak sesuai kenyataan.",q:[
+["Dodi memecahkan gelas lalu mengaku bukan dirinya. Apakah itu jujur?",["Ya","Tidak"],1,"Jawaban tidak sesuai kenyataan."],
+["Sari menemukan uang dan mengembalikannya. Apakah itu jujur?",["Ya","Tidak"],0,"Mengembalikan barang adalah perilaku jujur."]]},
+{name:"Sekolah",npc:"👦",who:"Bimo",talk:"Temanku ingin menyontek saat ujian. Apa yang harus aku lakukan?",q:[
+["Apa tindakan yang tepat?",["Memberi contekan","Menolak dengan sopan dan mengajak belajar"],1,"Kita harus jujur dan tetap membantu teman dengan cara baik."],
+["Kamu lupa mengerjakan PR. Apa yang dilakukan?",["Mengatakan yang sebenarnya","Berbohong kepada guru"],0,"Mengakui keadaan adalah sikap jujur."]]},
+{name:"Hutan Pengakuan",npc:"🧒",who:"Lila",talk:"Aku tidak sengaja merusak mainan teman. Aku takut mengaku.",q:[
+["Apa yang sebaiknya Lila lakukan?",["Mengakui kesalahan","Menyalahkan orang lain"],0,"Berani mengakui kesalahan adalah sikap terpuji."],
+["Setelah mengaku, apa yang dilakukan?",["Pergi begitu saja","Meminta maaf dan bertanggung jawab"],1,"Meminta maaf dan memperbaiki kesalahan menunjukkan tanggung jawab."]]},
+{name:"Kota Amanah",npc:"👵",who:"Nenek Aminah",talk:"Aku kehilangan dompet. Jika kamu menemukannya, apa yang harus dilakukan?",q:[
+["Kamu menemukan dompet di jalan. Apa tindakanmu?",["Mengambil uangnya","Mengembalikan kepada pemilik"],1,"Amanah berarti menjaga sesuatu yang dipercayakan kepada kita."],
+["Tidak ada orang melihatmu menemukan dompet. Tetap dikembalikan?",["Ya, tetap jujur","Tidak perlu"],0,"Allah selalu mengetahui perbuatan kita."]]},
+{name:"Istana Cahaya",npc:"🧕",who:"Penjaga Cahaya",talk:"Al-Qur'an mengajarkan kita agar bertakwa dan bersama orang-orang yang benar. (QS. At-Taubah: 119)",q:[
+["Apa arti jujur?",["Berkata dan bertindak sesuai kenyataan","Berkata agar disukai"],0,"Kejujuran harus ada dalam ucapan dan perbuatan."],
+["Contoh jujur di sekolah?",["Menyontek","Tidak menyontek saat ujian"],1,"Kerjakan ujian dengan kemampuan sendiri."],
+["Apa manfaat kejujuran?",["Dipercaya orang lain","Bebas berbohong"],0,"Orang jujur akan lebih dipercaya."],
+["Jika melakukan kesalahan, apa yang harus dilakukan?",["Menyalahkan orang lain","Mengakui dan memperbaikinya"],1,"Berani mengakui kesalahan adalah perilaku mulia."]]}
+];
+let stage=0,x=15,y=78,points=0,crystals=0,near=false,qi=0;
+let done=[];
+function save(){try{localStorage.setItem("jujurGame",JSON.stringify({done,points}))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem("jujurGame"));if(s){done=s.done||[];points=s.points||0;crystals=done.length;stage=Math.min(crystals,4)}}catch(e){}}
+function update(){
+let p=places[stage];
+$("place").textContent="📍 "+p.name;
+$("score").textContent="💎 "+crystals+"/5 ⭐ "+points;
+$("npc").textContent=p.npc;
+$("player").style.left=x+"%";
+$("player").style.top=y+"%";
+near=Math.hypot(x-78,y-60)<23;
+$("talk").disabled=!near;
+$("mission").textContent=near?"💬 Kamu sudah dekat "+p.who+". Tekan Bicara!":"🎯 Dekati "+p.who+" yang berada di sebelah kanan.";
+}
+function move(dx,dy){
+x=Math.max(5,Math.min(95,x+dx));
+y=Math.max(12,Math.min(92,y+dy));
+update();
+}
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>move(+b.dataset.x,+b.dataset.y));
+document.addEventListener("keydown",e=>{
+let m={ArrowUp:[0,-8],ArrowDown:[0,8],ArrowLeft:[-8,0],ArrowRight:[8,0]}[e.key];
+if(m&&$("overlay").classList.contains("hidden")){e.preventDefault();move(...m)}
+});
+$("world").onclick=e=>{
+let r=$("world").getBoundingClientRect();
+x=Math.max(5,Math.min(95,(e.clientX-r.left)/r.width*100));
+y=Math.max(12,Math.min(92,(e.clientY-r.top)/r.height*100));
+update();
+};
+function show(title,body,buttons){
+$("panel").innerHTML="<div style='font-size:42px'>✨</div><h2>"+title+"</h2><p>"+body+"</p><div id='answers'></div>";
+buttons.forEach(([t,f])=>{let b=document.createElement("button");b.textContent=t;b.onclick=f;$("answers").appendChild(b)});
+$("overlay").classList.remove("hidden");
+}
+function close(){$("overlay").classList.add("hidden")}
+function talk(){
+let p=places[stage];
+show(p.who,p.talk,[["Mulai Tantangan ▶",()=>question(0)]]);
+}
+function question(i){
+let p=places[stage];
+if(i>=p.q.length){finish();return}
+let q=p.q[i];
+$("panel").innerHTML="<h2>🧠 Tantangan "+(i+1)+" dari "+p.q.length+"</h2><p>"+q[0]+"</p><div id='answers'></div><p id='feedback'></p>";
+q[1].forEach((a,j)=>{
+let b=document.createElement("button");b.textContent=a;
+b.onclick=()=>{
+if(j===q[2]){
+points+=10;save();
+show("Benar! 🎉",q[3],[["Lanjut ▶",()=>question(i+1)]]);
+}else{$("feedback").textContent="Belum tepat. Coba lagi, ya!";}
+};
+$("answers").appendChild(b);
+});
+}
+function finish(){
+if(!done.includes(stage)){done.push(stage);crystals=done.length;points+=20;save()}
+if(stage===4){
+show("🏆 Pahlawan Kejujuran!","Kamu berhasil menyelesaikan semua tantangan dan mengumpulkan lima Kristal Kejujuran. Tetap jujur dalam kehidupan sehari-hari!",[["Main Lagi",restart]]);
+}else{
+show("💎 Kristal Didapat!","Hebat! Kamu berhasil menyelesaikan "+places[stage].name+".",[["Lokasi Berikutnya ▶",()=>{stage++;x=15;y=78;close();update()}]]);
+}
+update();
+}
+function restart(){
+stage=0;x=15;y=78;points=0;crystals=0;done=[];save();close();update();
+}
+$("talk").onclick=talk;
+$("start").onclick=()=>{close();update()};
+$("help").onclick=()=>show("Cara Bermain","Gerakkan karakter dengan tombol panah atau ketuk area permainan. Dekati tokoh di sebelah kanan, lalu tekan Bicara. Jawab pertanyaan untuk mendapatkan kristal.",[["Mengerti",close]]);
+$("map").onclick=()=>show("Peta Petualangan",places.map((p,i)=>(done.includes(i)?"💎 ":"📍 ")+p.name).join("<br>"),[["Kembali",close]]);
+$("reset").onclick=()=>show("Ulangi permainan?","Progres permainan akan dihapus.",[["Batal",close],["Ya, ulangi",restart]]);
+load();update();
+</script>
+</body>
+</html>
